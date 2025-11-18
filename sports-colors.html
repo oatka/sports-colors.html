@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ระบบแสดงผลสีการแข่งขันกีฬา</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#6b7280;--accent:#0f172a}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial; background:var(--bg); color:var(--accent); margin:0; padding:24px}
+    .container{max-width:980px; margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(10,20,40,0.06);}
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    input[type=text], select{padding:10px;border:1px solid #e6e9ef;border-radius:8px;min-width:180px}
+    button{padding:10px 12px;border-radius:8px;border:0;background:#111827;color:#fff;cursor:pointer}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid #e6e9ef}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+
+    .student{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid #f0f2f5}
+    .avatar{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+    .meta{flex:1}
+    .name{font-weight:600}
+    .id{color:var(--muted);font-size:13px}
+    .color-badge{padding:6px 10px;border-radius:999px;font-weight:600}
+
+    form.inline{display:flex;gap:8px;flex-wrap:wrap}
+    .help{color:var(--muted);font-size:13px;margin-top:8px}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:520px){header{flex-direction:column;align-items:flex-start} .controls{flex-direction:column} form.inline{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ระบบแสดงผลสีการแข่งขันกีฬา</h1>
+        <p class="lead">กรอก รหัสนักศึกษา เพื่อค้นหาสี หรือเพิ่มข้อมูลนักศึกษาใหม่</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <label for="searchId">ค้นหาด้วยรหัสนักศึกษา</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="searchId" type="text" placeholder="เช่น 63012345" />
+            <button id="btnSearch">ค้นหา</button>
+            <button id="btnShowAll" class="btn-ghost">แสดงทั้งหมด</button>
+          </div>
+          <p class="help">ระบบจะค้นหาจากรหัส ถ้าพบจะแสดงผลด้านล่าง</p>
+        </div>
+
+        <div style="min-width:280px">
+          <strong>เพิ่ม / แก้ไข นักศึกษา</strong>
+          <form id="formAdd" class="inline" onsubmit="return false;">
+            <input id="inputName" type="text" placeholder="ชื่อ-นามสกุล" required />
+            <input id="inputId" type="text" placeholder="รหัสนักศึกษา" required />
+            <select id="inputColor">
+              <option value="ชมพู">ชมพู</option>
+              <option value="ฟ้า">ฟ้า</option>
+              <option value="เหลือง">เหลือง</option>
+            </select>
+            <button id="btnAdd">เพิ่ม / บันทึก</button>
+          </form>
+          <p class="help">ถ้ารหัสที่ใส่มีอยู่แล้ว จะเป็นการอัปเดตข้อมูล</p>
+        </div>
+      </div>
+
+      <div class="grid" id="results"></div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button id="btnExportCsv" class="btn-ghost">ดาวน์โหลด CSV</button>
+        <button id="btnClear" class="btn-ghost">ล้างข้อมูลตัวอย่าง</button>
+      </div>
+    </div>
+
+    <footer>
+      ตัวอย่างนี้ใช้ localStorage ในเครื่องเพื่อเก็บข้อมูล ถ้าต้องการนำขึ้นออนไลน์ ให้ดูคำแนะนำด้านล่าง
+    </footer>
+
+    <div style="margin-top:12px;color:var(--muted);font-size:13px">
+      <strong>วิธีนำขึ้นออนไลน์อย่างง่าย</strong>
+      <ol>
+        <li>สร้างบัญชี GitHub (ถ้ายังไม่มี) และสร้าง repository ใหม่</li>
+        <li>อัปโหลดไฟล์นี้ (sports-colors.html) ขึ้นไปใน repo</li>
+        <li>ไปที่ Settings &gt; Pages ของ repo แล้วเลือก branch main และโฟลเดอร์ root -> กด Save</li>
+        <li>รอสักครู่แล้วเข้า <code>https://your-username.github.io/your-repo-name/sports-colors.html</code></li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    // ตัวอย่างข้อมูลเริ่มต้น
+    const SAMPLE = [
+      {name: 'วรชัย ใจดี', id: '63010001', color: 'ชมพู'},
+      {name: 'ศิริพร แสนสุข', id: '63010002', color: 'ฟ้า'},
+      {name: 'สมหมาย ทองดี', id: '63010003', color: 'เหลือง'}
+    ];
+
+    // helpers
+    const $ = (id) => document.getElementById(id);
+
+    function loadData(){
+      const raw = localStorage.getItem('students_sports_colors');
+      if(!raw) return SAMPLE.slice();
+      try{ return JSON.parse(raw); }catch(e){return SAMPLE.slice();}
+    }
+    function saveData(data){ localStorage.setItem('students_sports_colors', JSON.stringify(data)); }
+
+    function colorToHex(name){
+      const map = { 'ชมพู':'#ec4899','ฟ้า':'#38bdf8','เหลือง':'#f59e0b' };
+      return map[name]||'#9ca3af';
+    }
+
+    function renderList(list){
+      const container = $('results'); container.innerHTML='';
+      if(list.length===0){ container.innerHTML='<div style="padding:12px;color:var(--muted)">ไม่พบข้อมูล</div>'; return; }
+      list.forEach(s => {
+        const div = document.createElement('div'); div.className='student';
+        const av = document.createElement('div'); av.className='avatar'; av.style.background=colorToHex(s.color); av.textContent = s.name.split(' ').map(n=>n[0]).slice(0,2).join('');
+        const meta = document.createElement('div'); meta.className='meta';
+        const nm = document.createElement('div'); nm.className='name'; nm.textContent = s.name;
+        const idd = document.createElement('div'); idd.className='id'; idd.textContent = 'รหัส: ' + s.id;
+        meta.appendChild(nm); meta.appendChild(idd);
+        const badge = document.createElement('div'); badge.className='color-badge'; badge.style.background='#111827'; badge.style.color='#fff'; badge.style.marginLeft='8px'; badge.textContent = s.color;
+
+        // small edit/delete actions
+        const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='6px';
+        const btnEdit = document.createElement('button'); btnEdit.className='btn-ghost'; btnEdit.textContent='แก้ไข'; btnEdit.onclick = ()=>{ $('inputName').value=s.name; $('inputId').value=s.id; $('inputColor').value=s.color; };
+        const btnDel = document.createElement('button'); btnDel.className='btn-ghost'; btnDel.textContent='ลบ'; btnDel.onclick = ()=>{ if(confirm('ต้องการลบนักศึกษา '+s.name+' ?')){ let data = loadData(); data = data.filter(x=>x.id!==s.id); saveData(data); renderList(data); }}
+        actions.appendChild(btnEdit); actions.appendChild(btnDel);
+
+        div.appendChild(av); div.appendChild(meta); div.appendChild(badge); div.appendChild(actions);
+        container.appendChild(div);
+      });
+    }
+
+    // initial render
+    let students = loadData(); renderList(students);
+
+    // events
+    $('btnSearch').addEventListener('click', ()=>{
+      const q = $('searchId').value.trim();
+      if(!q){ alert('กรุณากรอกรหัสนักศึกษา'); return; }
+      const found = students.filter(s => s.id.includes(q));
+      renderList(found);
+    });
+
+    $('btnShowAll').addEventListener('click', ()=>{ students = loadData(); renderList(students); });
+
+    $('btnAdd').addEventListener('click', ()=>{
+      const name = $('inputName').value.trim();
+      const id = $('inputId').value.trim();
+      const color = $('inputColor').value;
+      if(!name||!id){ alert('กรุณากรอกชื่อและรหัส'); return; }
+      // update if exists
+      let data = loadData();
+      const idx = data.findIndex(x=>x.id===id);
+      if(idx>=0){ data[idx].name = name; data[idx].color = color; }
+      else { data.push({name,id,color}); }
+      saveData(data); students = data; renderList(students);
+      $('inputName').value=''; $('inputId').value='';
+    });
+
+    $('btnExportCsv').addEventListener('click', ()=>{
+      const data = loadData();
+      let csv = 'name,id,color\n' + data.map(r => [r.name, r.id, r.color].map(v=> '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'students_sports_colors.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    $('btnClear').addEventListener('click', ()=>{
+      if(confirm('ต้องการล้างข้อมูลตัวอย่างและเริ่มใหม่ไหม?')){ localStorage.removeItem('students_sports_colors'); students = loadData(); renderList(students); }
+    });
+
+  </script>
+</body>
+</html>
